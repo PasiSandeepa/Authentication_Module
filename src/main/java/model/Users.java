@@ -8,7 +8,7 @@ import lombok.*;
 @NoArgsConstructor
 @ToString
 public class Users {
-    private  String fristName;
+    private  String firstName;
     private  String lastName;
     private String email;
     private String password;

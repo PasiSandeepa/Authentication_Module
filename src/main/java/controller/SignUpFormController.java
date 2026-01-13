@@ -1,6 +1,5 @@
 package controller;
 
-import db.DBConnection;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -9,62 +8,53 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import org.mindrot.jbcrypt.BCrypt;
+import repository.UserRepository;
+import model.Users;
 
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
 public class SignUpFormController {
 
-    @FXML
-    private TextField txtemailaddress;
+    @FXML private TextField txtemailaddress;
+    @FXML private TextField txtfirstname;
+    @FXML private TextField txtlastname;
+    @FXML private TextField txtpassword;
+    @FXML private TextField txtreenterpassword;
 
-    @FXML
-    private TextField txtfirstname;
-
-    @FXML
-    private TextField txtlastname;
-
-    @FXML
-    private TextField txtpassword;
-
-    @FXML
-    private TextField txtreenterpassword;
-
-    @FXML
-    void btnBacktologinOnAction(ActionEvent event) throws IOException {
-        Stage stage = (Stage) txtemailaddress.getScene().getWindow();
-        stage.setScene(new Scene(FXMLLoader.load(getClass().getResource("/view/Login_Fom.fxml"))));
-        stage.show();
-    }
+    private UserRepository userRepository = new UserRepository();
 
     @FXML
     void btnRegisterOnAction(ActionEvent event) {
-        String firstName = txtfirstname.getText();
-        String lastName = txtlastname.getText();
-        String email = txtemailaddress.getText();
+        String firstName = txtfirstname.getText().trim();
+        String lastName = txtlastname.getText().trim();
+        String email = txtemailaddress.getText().trim();
         String password = txtpassword.getText();
         String reEnterPassword = txtreenterpassword.getText();
 
 
-        if (!email.endsWith("@gmail.com")) {
-            new Alert(Alert.AlertType.ERROR, "\n" +
-                    "40\n" +
-                    "The email must end with @gmail.com.!").show();
+        if (firstName.isEmpty() || lastName.isEmpty() || email.isEmpty() || password.isEmpty()) {
+            showAlert(Alert.AlertType.WARNING, "Validation Error", "All fields are required!");
+            return;
+        }
+
+
+        if (!email.toLowerCase().endsWith("@gmail.com")) {
+            showAlert(Alert.AlertType.ERROR, "Invalid Email", "Email must end with @gmail.com!");
+            return;
+        }
+
+
+        String passwordPattern = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=])(?=\\S+$).{8,}$";
+        if (!password.matches(passwordPattern)) {
+            showAlert(Alert.AlertType.ERROR, "Weak Password",
+                    "Password must be at least 8 characters long.");
             return;
         }
 
 
         if (!password.equals(reEnterPassword)) {
-            new Alert(Alert.AlertType.ERROR, "Passwords don't match!").show();
-            return;
-        }
-
-
-        String passwordRegex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*[@$!%*?&]).{8,}$";
-        if (!password.matches(passwordRegex)) {
-            new Alert(Alert.AlertType.ERROR, "At least 8 characters!").show();
+            showAlert(Alert.AlertType.ERROR, "Mismatch", "Passwords do not match!");
             return;
         }
 
@@ -72,29 +62,39 @@ public class SignUpFormController {
 
             String hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
 
-            Connection connection = DBConnection.getInstance().getConnection();
 
+            Users user = new Users(firstName, lastName, email, hashedPassword);
+            boolean isSaved = userRepository.saveUser(user);
 
-            String sql = "INSERT INTO users (first_name, last_name, email, password) VALUES (?, ?, ?, ?)";
-            PreparedStatement pstm = connection.prepareStatement(sql);
-            pstm.setString(1, firstName);
-            pstm.setString(2, lastName);
-            pstm.setString(3, email);
-            pstm.setString(4, hashedPassword);
-
-            int result = pstm.executeUpdate();
-
-            if (result > 0) {
-                new Alert(Alert.AlertType.INFORMATION, "Loging SuccesFully!").show();
-
-
-                Stage stage = (Stage) txtemailaddress.getScene().getWindow();
-                stage.setScene(new Scene(FXMLLoader.load(getClass().getResource("/view/Login_Fom.fxml"))));
+            if (isSaved) {
+                showAlert(Alert.AlertType.INFORMATION, "Success", "Registration Successful!");
+                navigateToLogin();
             }
 
         } catch (SQLException | ClassNotFoundException | IOException e) {
             e.printStackTrace();
-            new Alert(Alert.AlertType.ERROR, "Email AlReady Exits!").show();
+            showAlert(Alert.AlertType.ERROR, "Database Error", "Email already exists or System error!");
         }
+    }
+
+
+    private void showAlert(Alert.AlertType type, String title, String content) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.showAndWait();
+    }
+
+    private void navigateToLogin() throws IOException {
+        Stage stage = (Stage) txtemailaddress.getScene().getWindow();
+        stage.setScene(new Scene(FXMLLoader.load(getClass().getResource("/view/Login_Fom.fxml"))));
+        stage.setTitle("Login");
+        stage.show();
+    }
+
+    @FXML
+    void btnBacktologinOnAction(ActionEvent event) throws IOException {
+        navigateToLogin();
     }
 }
