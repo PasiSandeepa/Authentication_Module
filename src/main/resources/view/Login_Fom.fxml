@@ -1,14 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.text.Font?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="controller.LoginFormController"
-            prefHeight="400.0" prefWidth="600.0">
-
+<AnchorPane prefHeight="563.0" prefWidth="893.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.LoginFormController">
+   <children>
+      <ImageView fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true" />
+      <ImageView fitHeight="605.0" fitWidth="907.0" layoutX="-2.0" layoutY="-4.0" pickOnBounds="true" preserveRatio="true">
+         <image>
+            <Image url="@../img/1.jpg" />
+         </image>
+      </ImageView>
+      <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#231919" height="478.0" layoutX="234.0" layoutY="31.0" opacity="0.28" stroke="WHITE" strokeType="INSIDE" width="459.0" />
+      <Label text="Label" />
+      <Label layoutX="406.0" layoutY="40.0" text="Login" textFill="WHITE">
+         <font>
+            <Font name="System Bold" size="42.0" />
+         </font>
+      </Label>
+      <TextField fx:id="txtEmail" layoutX="421.0" layoutY="158.0" prefHeight="38.0" prefWidth="238.0" />
+      <PasswordField fx:id="txtPassword" layoutX="421.0" layoutY="230.0" prefHeight="38.0" prefWidth="238.0" />
+      <Label layoutX="275.0" layoutY="161.0" text="Email" textFill="WHITE">
+         <font>
+            <Font size="23.0" />
+         </font>
+      </Label>
+      <Label layoutX="275.0" layoutY="232.0" text="Password" textFill="WHITE">
+         <font>
+            <Font size="23.0" />
+         </font>
+      </Label>
+      <Button layoutX="377.0" layoutY="338.0" mnemonicParsing="false" onAction="#btnSignInOnAction" prefHeight="43.0" prefWidth="187.0" style="-fx-background-color: #00a8ff;" styleClass="btn" stylesheets="@../css/style.css" text="Sign In" textFill="WHITE">
+         <font>
+            <Font name="System Bold" size="20.0" />
+         </font>
+      </Button>
+      <Button layoutX="377.0" layoutY="399.0" mnemonicParsing="false" onAction="#btnSignUpOnAction" prefHeight="38.0" prefWidth="187.0" text="Sign Up">
+         <font>
+            <Font size="17.0" />
+         </font>
+      </Button>
+   </children>
 </AnchorPane>
