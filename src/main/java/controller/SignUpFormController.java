@@ -1,6 +1,6 @@
 package controller;
 
-import db.DBConnection; // DBConnection class එක තියෙන package එක
+import db.DBConnection;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
